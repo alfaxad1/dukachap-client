@@ -92,7 +92,7 @@ export default defineConfig(() => {
     },
     build: {
       // Lovable deploys dist/ from the project root, not frontend/dist.
-      outDir: path.resolve(import.meta.dirname, '../dist'),
+      outDir: path.resolve(import.meta.dirname, 'dist'),
       emptyOutDir: true,
     },
     server: {
