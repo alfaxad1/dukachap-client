@@ -1,0 +1,3 @@
+import { LandingPage } from '../components/LandingPage';
+export const head = () => ({ meta: [{ title: 'Duka Chapchap | Run Your Business Better' }, { name: 'description', content: 'Sales, stock and M-Pesa in one workspace. Choose a monthly Duka Chapchap package for your shop.' }, { property: 'og:title', content: 'Duka Chapchap | Run Your Business Better' }, { property: 'og:description', content: 'Sales, stock and M-Pesa for your biashara.' }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] });
+export const IndexPage = LandingPage;

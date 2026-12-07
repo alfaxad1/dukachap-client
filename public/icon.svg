@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="dc-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="100%" stop-color="#047857" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#dc-grad)"/>
+  <rect x="30" y="30" width="452" height="452" rx="90" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="6"/>
+  <!-- Duka Awning / Canopy -->
+  <path d="M128 176 L384 176 L368 240 Q352 260 336 240 Q320 260 304 240 Q288 260 272 240 Q256 260 240 240 Q224 260 208 240 Q192 260 176 240 Q160 260 144 240 Z" fill="#ffffff" />
+  <!-- Duka Counter and Till -->
+  <rect x="156" y="250" width="200" height="130" rx="16" fill="#ffffff" fill-opacity="0.9" />
+  <rect x="180" y="274" width="70" height="50" rx="8" fill="#047857" />
+  <!-- Cashier screen / Till -->
+  <line x1="195" y1="290" x2="235" y2="290" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="195" y1="305" x2="225" y2="305" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <!-- M-Pesa Smartphone / Till Signal -->
+  <rect x="270" y="268" width="56" height="88" rx="8" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+  <circle cx="298" cy="344" r="3" fill="#ffffff" />
+  <rect x="278" y="278" width="40" height="56" rx="4" fill="#ffffff" />
+  <!-- Text Brand Badge -->
+  <text x="256" y="430" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-weight="900" font-size="44" fill="#ffffff" text-anchor="middle" letter-spacing="2">DUKA</text>
+</svg>

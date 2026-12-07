@@ -1,0 +1,6 @@
+{
+  "name": "Duka Chapchap - SME Operating System",
+  "description": "The all-in-one operating system for Kenyan retail, kiosks, and SMEs. POS, M-Pesa STK Push, inventory, customer debt ledger, invoicing, and AI copilot.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
