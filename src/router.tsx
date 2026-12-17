@@ -3,6 +3,7 @@ import { createRootRoute, createRoute, createRouter, Outlet, redirect, useRouter
 import { IndexPage, head as indexHead } from './routes/index';
 import { LandingPage } from './components/LandingPage';
 import { AuthPage } from './components/AuthPage';
+import { IndustryOnboardingPage } from './components/IndustryOnboardingPage';
 import { CheckoutPage } from './components/CheckoutPage';
 import { DashboardPage } from './components/DashboardPage';
 import { MainLayout } from './App';
@@ -50,6 +51,7 @@ function Root() {
 const root = createRootRoute({ component: Root, notFoundComponent: () => <div className="dc-public dc-not-found"><h1>Page not found</h1><a href="/">Back to Duka Chapchap</a></div> });
 const index = createRoute({ getParentRoute: () => root, path: '/', component: IndexPage, head: indexHead });
 const publicPages = ['features', 'platform', 'how-it-works', 'pricing'].map(section => createRoute({ getParentRoute: () => root, path: section, head: pageHead(section === 'pricing' ? 'Monthly packages' : section.replaceAll('-', ' '), 'Explore Duka Chapchap, the workspace for your business.'), component: () => <LandingPage section={section}/> }));
+const start = createRoute({ getParentRoute: () => root, path: 'start', head: pageHead('Start your free trial', 'Choose your business industry and start a 21-day Duka Chapchap trial.'), component: IndustryOnboardingPage });
 const login = createRoute({ getParentRoute: () => root, path: 'login', head: pageHead('Log in', 'Sign in to your Duka Chapchap shop.'), beforeLoad: async () => { const session = await verifySession(); if (session) throw redirect({ to: session.isAdmin || activeSubscription(session.business) ? '/dashboard' : '/billing' }); }, component: () => <AuthPage/> });
 const register = createRoute({ getParentRoute: () => root, path: 'register', head: pageHead('Create your account', 'Set up your shop after your package payment is confirmed.'), component: () => <AuthPage register/> });
 const checkout = createRoute({ getParentRoute: () => root, path: 'checkout', validateSearch: (search: Record<string, unknown>): { plan?: string } => ({ plan: typeof search.plan === 'string' ? search.plan : undefined }), head: pageHead('Package payment', 'Pay for your monthly Duka Chapchap package with M-Pesa.'), component: () => <CheckoutPage/> });
@@ -61,5 +63,5 @@ const shopPages = [
 ] as const;
 const children = shopPages.map(([path, component]) => createRoute({ getParentRoute: () => protectedRoute, path, head: pageHead(path.replaceAll('-', ' '), `Manage your shop ${path} in Duka Chapchap.`), component }));
 const admin = createRoute({ getParentRoute: () => protectedRoute, path: 'admin', head: pageHead('Platform admin', 'Manage Duka Chapchap shops and package payments.'), beforeLoad: ({ context }) => { if (!context.session.isAdmin) throw redirect({ to: '/dashboard' }); }, component: AdminDashboardView });
-const routeTree = root.addChildren([index, ...publicPages, login, register, checkout, billing, protectedRoute.addChildren([...children, admin])]);
+const routeTree = root.addChildren([index, ...publicPages, start, login, register, checkout, billing, protectedRoute.addChildren([...children, admin])]);
 export const router = createRouter({ routeTree, scrollRestoration: true, defaultPendingComponent: () => <div className="dc-verifying" role="status">Checking your account…</div> });

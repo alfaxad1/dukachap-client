@@ -11,12 +11,12 @@ export function LandingPage({section}: {section?: string}) { const [menu, setMen
 <Link to="/features">Features</Link><Link to="/platform">Platform</Link><Link to="/how-it-works">How it works</Link><Link to="/pricing">Pricing</Link>
 </nav>
 <div className="actions">
-<Link className="btn outline" to="/login">Log in</Link><Link className="btn primary" to="/pricing">Choose a package →</Link>
+<Link className="btn outline" to="/login">Log in</Link><Link className="btn primary" to="/start">Start free for 21 days →</Link>
 </div>
 <Button className="mobile" aria-label="Toggle menu" onClick={() => setMenu(!menu)}>☰</Button>
 </div>
 <div className={menu ? "menu show" : "menu"} id="menu">
-<Link to="/features">Features</Link><Link to="/platform">Platform</Link><Link to="/how-it-works">How it works</Link><Link to="/pricing">Pricing</Link><Link to="/pricing">Open Duka Chapchap →</Link>
+<Link to="/features">Features</Link><Link to="/platform">Platform</Link><Link to="/how-it-works">How it works</Link><Link to="/pricing">Pricing</Link><Link to="/start">Start free for 21 days →</Link>
 </div>
 </header>
 <main>
@@ -35,7 +35,7 @@ export function LandingPage({section}: {section?: string}) { const [menu, setMen
               growing businesses.
             </p>
 <div className="hero-actions">
-<Link className="btn primary" to="/pricing">Choose your package →</Link><Link className="btn outline" to="/features">Explore the platform</Link>
+<Link className="btn primary" to="/start">Start free for 21 days →</Link><Link className="btn outline" to="/features">Explore the platform</Link>
 </div>
 <div className="note">
               Simple enough for everyday operations. Powerful enough to grow
@@ -309,7 +309,7 @@ export function LandingPage({section}: {section?: string}) { const [menu, setMen
               Give your team one place to work, one place to measure performance
               and one clear view of the business.
             </p>
-<Link className="btn primary" to="/pricing">Open Duka Chapchap →</Link>
+<Link className="btn primary" to="/start">Start free for 21 days →</Link>
 </div>
 </div>
 </section>
