@@ -561,3 +561,6 @@
 .dc-landing .hero { background: var(--bg); }
 .dc-landing h1 { letter-spacing:0; }
 @media(max-width:580px){.dc-landing h1{font-size:43px;}}
+
+/* Official Duka Chapchap brand mark */
+.dc-landing .brand .brand-logo{width:42px;height:42px;object-fit:contain;display:block;flex:none;border-radius:10px;}

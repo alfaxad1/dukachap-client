@@ -325,7 +325,7 @@ export const mpesaApi = {
 };
 
 export const billingApi = {
-  info: () => fetchJson<{ prices: Record<string, number>; stkAvailable: boolean; payTo: { type: string; number: string } | null; accountReference: string }>('/api/billing/info'),
+  info: () => fetchJson<{ prices: Record<string, number>; customPrices?: Record<string, number>; customPlans?: Array<{ code: string; name: string; monthlyKes: number; modules?: string[]; audience?: string }>; stkAvailable: boolean; payTo: { type: string; number: string } | null; accountReference: string }>('/api/billing/info'),
   stk: (plan: string, months: number, phone: string) =>
     fetchJson<{ id: string; status: string; amount: number }>('/api/billing/stk', { method: 'POST', ...j({ plan, months, phone }) }),
   status: (id: string) => fetchJson<{ id: string; status: string; resultDesc?: string; receiptNo?: string; business: { activePlan: string; planExpiresAt: string } }>(`/api/billing/payments/${id}`),

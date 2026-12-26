@@ -21,7 +21,6 @@ import {
   RefreshCw,
   CheckCircle2,
   AlertTriangle,
-  Store,
   ChevronRight
 } from 'lucide-react';
 import { useBusiness } from '../context/BusinessContext';
@@ -168,7 +167,7 @@ export const SidebarNav: React.FC = () => {
         <div className="p-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
           <div className="flex items-center gap-3 min-w-0">
             <div className="w-10 h-10 shrink-0 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-bold shadow-xs">
-              <Store className="w-5 h-5" />
+              <img src="/duka-chapchap-logo.png" alt="Duka Chapchap" className="w-10 h-10 rounded-xl object-contain bg-white" />
             </div>
             <div className="min-w-0">
               <h2 className="text-sm font-bold text-slate-900 dark:text-white leading-tight">
@@ -424,7 +423,7 @@ export const SidebarNav: React.FC = () => {
             <div className="flex items-center gap-2.5">
               <CreditCard className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span className="font-semibold">
-                {settings.activePlan === 'PRO' ? 'Biashara Pro' : settings.activePlan === 'MULTI_BRANCH' ? 'Multi Branch' : 'Kiosk Starter'}
+                {String(settings.activePlan).startsWith('CUSTOM_') ? (settings.configuration?.selectedSubscription?.name || settings.configuration?.customBusiness?.plans?.find((plan: any) => plan.code === settings.activePlan)?.name || 'Custom business package') : settings.activePlan === 'PRO' ? 'Biashara Pro' : settings.activePlan === 'MULTI_BRANCH' ? 'Multi Branch' : settings.activePlan === 'TRIAL' ? 'Free trial' : 'Kiosk Starter'}
               </span>
             </div>
             <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 underline">

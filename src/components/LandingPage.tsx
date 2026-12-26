@@ -6,7 +6,7 @@ import shopImage from '../assets/shop-landing.jpg';
 export function LandingPage({section}: {section?: string}) { const [menu, setMenu] = useState(false); return <div className={'dc-landing' + (section ? ' dc-section-' + section : '')}>
 <header>
 <div className="container nav">
-<Link className="brand" to="/"><span className="mark">D</span>Duka <em>Chapchap</em></Link>
+<Link className="brand" to="/"><img className="brand-logo" src="/duka-chapchap-logo.png" alt="Duka Chapchap logo" /></Link>
 <nav className="links">
 <Link to="/features">Features</Link><Link to="/platform">Platform</Link><Link to="/how-it-works">How it works</Link><Link to="/pricing">Pricing</Link>
 </nav>
