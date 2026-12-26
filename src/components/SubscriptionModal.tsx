@@ -88,6 +88,22 @@ export const SubscriptionModal: React.FC = () => {
     }
   ];
 
+  const customPlanSnapshots = (settings.configuration?.customBusiness?.plans || []) as Array<{ code: string; name: string; monthlyKes: number; modules?: string[]; audience?: string }>;
+  const allPlans = [
+    ...plans,
+    ...customPlanSnapshots.filter((p) => /^CUSTOM_(ESSENTIAL|GROWTH|SCALE)$/.test(p.code)).map((p) => ({
+      id: p.code as PlanType,
+      name: p.name,
+      price: `KSh ${Number(p.monthlyKes).toLocaleString('en-KE')}`,
+      period: '/month',
+      badge: p.code === 'CUSTOM_ESSENTIAL' ? 'Custom business fit' : 'Custom package',
+      popular: false,
+      description: p.audience || 'Prepared around your business description and operating scale.',
+      features: (p.modules || []).map((module) => module.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())),
+    })),
+  ];
+  const monthlyPrice = payingPlan ? (billingInfo?.prices?.[payingPlan] ?? billingInfo?.customPrices?.[payingPlan] ?? customPlanSnapshots.find((p) => p.code === payingPlan)?.monthlyKes ?? 0) : 0;
+
   const handleSimulateSubscription = (plan: PlanType) => {
     if (plan === settings.activePlan && new Date(settings.planExpiresAt) > new Date()) {
       // Allow renewing the current plan too.
@@ -98,7 +114,7 @@ export const SubscriptionModal: React.FC = () => {
     billingApi.info().then(setBillingInfo).catch((e) => setPayError(e.message));
   };
 
-  const payPrice = payingPlan ? (billingInfo?.prices?.[payingPlan] ?? 0) * months : 0;
+  const payPrice = payingPlan ? monthlyPrice * months : 0;
 
   const finishSuccess = async (msg: string) => {
     setUpgradeSuccess(true);
@@ -166,7 +182,7 @@ export const SubscriptionModal: React.FC = () => {
 
         {/* 3 Pricing Columns matching specification */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5 my-6">
-          {plans.map((p) => {
+          {allPlans.map((p) => {
             const isCurrent = settings.activePlan === p.id;
             return (
               <div
@@ -255,7 +271,7 @@ export const SubscriptionModal: React.FC = () => {
             ) : (
               <div className="space-y-2">
                 <p className="text-slate-700 dark:text-slate-300">
-                  Go to M-Pesa → Lipa na M-Pesa → Buy Goods, Till <strong className="font-mono">{billingInfo?.payTo?.number || '…'}</strong>, and pay KSh {(billingInfo?.prices?.[payingPlan] ?? 0).toLocaleString()} per month. Then enter the M-Pesa code from your SMS.
+                  Go to M-Pesa → Lipa na M-Pesa → Buy Goods, Till <strong className="font-mono">{billingInfo?.payTo?.number || '…'}</strong>, and pay KSh {monthlyPrice.toLocaleString()} per month. Then enter the M-Pesa code from your SMS.
                 </p>
                 <div className="flex gap-2">
                   <input value={receiptCode} onChange={(e) => setReceiptCode(e.target.value.toUpperCase())} placeholder="e.g. TLD892KL92" className="flex-1 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 font-mono font-bold text-slate-900 dark:text-white" />

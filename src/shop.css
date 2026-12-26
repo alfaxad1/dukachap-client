@@ -122,3 +122,5 @@
 @media(prefers-reduced-motion:reduce) {
   .dc-shop *, .dc-shop *::before, .dc-shop *::after { transition:none!important; animation:none!important; }
 }
+
+.dc-header-logo{width:38px;height:38px;object-fit:contain;display:block;flex:none;border-radius:9px;background:#fff;}

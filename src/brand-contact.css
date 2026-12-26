@@ -1,0 +1,45 @@
+.dc-brand-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 14px;
+}
+.dc-brand-contact-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #267346;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.dc-brand-contact-links a:hover {
+  color: #14532d;
+  text-decoration: underline;
+}
+.dc-brand-contact-links a:focus-visible {
+  outline: 2px solid #269653;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.dc-brand-contact-links-compact {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-top: 0;
+}
+.dc-brand-contact-links-compact a {
+  min-width: 0;
+  font-size: 10px;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+.dark .dc-brand-contact-links-compact a {
+  color: #cbd5e1;
+}
+@media (max-width: 640px) {
+  .dc-brand-contact-links { gap: 9px 13px; }
+  .dc-brand-contact-links a { font-size: 11px; }
+}

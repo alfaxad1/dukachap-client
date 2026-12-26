@@ -1,7 +1,6 @@
 import React from 'react';
 import {
   Menu,
-  Store,
   QrCode,
   Sparkles,
   PlusCircle,
@@ -34,7 +33,7 @@ export const HeaderNav: React.FC = () => {
       <div className="dc-shop-header-inner">
         <div className="dc-header-brand">
           <Button variant="shop" onClick={toggleSidebar} className="dc-header-icon-button" title="Open shop menu" aria-label="Toggle Side Dashboard"><Menu size={18}/></Button>
-          <div className="dc-header-icon bg-shop-primary text-shop-on-primary"><Store size={18}/></div>
+          <img className="dc-header-logo" src="/duka-chapchap-logo.png" alt="Duka Chapchap" />
           <div className="min-w-0"><h1 className="truncate">{settings.name}</h1><p className="truncate">Till {settings.tillNumber}<span className="hidden sm:inline"> · {settings.town}</span></p></div>
         </div>
         <div className="dc-header-utilities">
