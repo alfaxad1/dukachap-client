@@ -13,6 +13,7 @@ import { POSView } from './components/POSView';
 import { InventoryView } from './components/InventoryView';
 import { CustomersView } from './components/CustomersView';
 import { MpesaHubView } from './components/MpesaHubView';
+import { Increment3HubView } from './components/Increment3HubView';
 import { InvoicesView } from './components/InvoicesView';
 import { ExpensesView } from './components/ExpensesView';
 import { AnalyticsView } from './components/AnalyticsView';
@@ -59,7 +60,7 @@ const billing = createRoute({ getParentRoute: () => root, path: 'billing', head:
 const protectedRoute = createRoute({ getParentRoute: () => root, id: '_authenticated', beforeLoad: async () => { const session = await verifySession(); if (!session) throw redirect({ to: '/login' }); if (!session.isAdmin && !activeSubscription(session.business)) throw redirect({ to: '/billing' }); return { session }; }, component: ShopLayout });
 function ShopLayout() { const { session } = protectedRoute.useRouteContext(); return <BusinessProvider session={session}><MainLayout/></BusinessProvider>; }
 const shopPages = [
-  ['dashboard', DashboardPage], ['pos', POSView], ['inventory', InventoryView], ['customers', CustomersView], ['mpesa', MpesaHubView], ['invoices', InvoicesView], ['expenses', ExpensesView], ['analytics', AnalyticsView], ['whatsapp', WhatsAppMarketingView], ['settings', SettingsView], ['mpesa-setup', MpesaSetupView],
+  ['dashboard', DashboardPage], ['pos', POSView], ['inventory', InventoryView], ['customers', CustomersView], ['mpesa', MpesaHubView], ['payments', Increment3HubView], ['invoices', InvoicesView], ['expenses', ExpensesView], ['analytics', AnalyticsView], ['whatsapp', WhatsAppMarketingView], ['settings', SettingsView], ['mpesa-setup', MpesaSetupView],
 ] as const;
 const children = shopPages.map(([path, component]) => createRoute({ getParentRoute: () => protectedRoute, path, head: pageHead(path.replaceAll('-', ' '), `Manage your shop ${path} in Duka Chapchap.`), component }));
 const admin = createRoute({ getParentRoute: () => protectedRoute, path: 'admin', head: pageHead('Platform admin', 'Manage Duka Chapchap shops and package payments.'), beforeLoad: ({ context }) => { if (!context.session.isAdmin) throw redirect({ to: '/dashboard' }); }, component: AdminDashboardView });

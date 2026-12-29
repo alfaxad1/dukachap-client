@@ -13,6 +13,7 @@ import {
   QrCode,
   PlayCircle,
   CreditCard,
+  Landmark,
   Settings,
   Sun,
   Moon,
@@ -24,8 +25,10 @@ import {
   ChevronRight
 } from 'lucide-react';
 import { useBusiness } from '../context/BusinessContext';
+import { useLanguage } from '../i18n';
 
 export const SidebarNav: React.FC = () => {
+  const { t } = useLanguage();
   const {
     activeTab,
     setActiveTab,
@@ -128,6 +131,12 @@ export const SidebarNav: React.FC = () => {
       badgeColor: 'bg-green-100 dark:bg-green-950 text-green-800 dark:text-green-300'
     },
     {
+      id: 'payments',
+      label: 'Payment Connections',
+      description: 'Pochi, bank destinations & product AI',
+      icon: Landmark
+    },
+    {
       id: 'mpesa-setup',
       label: 'M-Pesa Setup',
       description: 'Your Till/Paybill, keys & C2B link',
@@ -174,7 +183,7 @@ export const SidebarNav: React.FC = () => {
                 {settings.name}
               </h2>
               <div className="flex flex-wrap items-center gap-x-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                <span>Side Dashboard</span>
+                <span>{t('Dashboard')}</span>
                 <span>·</span>
                 <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
                   Till {settings.tillNumber}
@@ -244,10 +253,10 @@ export const SidebarNav: React.FC = () => {
                       </div>
                       <div className="truncate">
                         <div className="text-xs font-semibold truncate leading-tight">
-                          {item.label}
+                          {t(item.label)}
                         </div>
                         <div className="text-[11px] text-slate-400 dark:text-slate-500 font-normal truncate">
-                          {item.description}
+                          {t(item.description)}
                         </div>
                       </div>
                     </div>
@@ -294,10 +303,10 @@ export const SidebarNav: React.FC = () => {
                       </div>
                       <div className="truncate">
                         <div className="text-xs font-semibold truncate leading-tight">
-                          {item.label}
+                          {t(item.label)}
                         </div>
                         <div className="text-[11px] text-slate-400 dark:text-slate-500 font-normal truncate">
-                          {item.description}
+                          {t(item.description)}
                         </div>
                       </div>
                     </div>

@@ -17,8 +17,10 @@ import {
 } from 'lucide-react';
 import { useBusiness } from '../context/BusinessContext';
 import { PWAInstallButton } from './PWAInstallButton';
+import { useLanguage, SUPPORTED_LANGUAGES } from '../i18n';
 
 export const SettingsView: React.FC = () => {
+  const { language, setLanguage, t } = useLanguage();
   const {
     settings,
     updateSettings,
@@ -85,6 +87,14 @@ export const SettingsView: React.FC = () => {
               Configure your store branding, Till numbers, KRA PIN, and receipt footer.
             </p>
           </div>
+        </div>
+
+        <div className="mt-5 p-4 rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/70 dark:bg-emerald-950/30 max-w-3xl">
+          <label htmlFor="duka-settings-language" className="block font-bold text-slate-800 dark:text-white mb-2">{t('Language')}</label>
+          <select id="duka-settings-language" value={language} onChange={(e) => void setLanguage(e.target.value)} className="w-full sm:max-w-sm px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white">
+            {SUPPORTED_LANGUAGES.map(([code, name, englishName]) => <option key={code} value={code}>{name} — {englishName}</option>)}
+          </select>
+          <p className="mt-2 text-[11px] text-slate-600 dark:text-slate-400">{t('Language changes apply to your account and this device.')}</p>
         </div>
 
         <form onSubmit={handleSave} className="py-6 space-y-5 text-xs max-w-3xl">

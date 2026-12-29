@@ -15,9 +15,9 @@ import {
   User,
   ShoppingBag,
   ArrowRight,
-  AlertCircle
+  AlertCircle, Camera, Check
 } from 'lucide-react';
-import { mpesaApi, pollUntil, MpesaTx } from '../lib/api';
+import { mpesaApi, pollUntil, MpesaTx, increment3Api } from '../lib/api';
 import { C2bPaymentPicker } from './C2bPaymentPicker';
 import { useBusiness } from '../context/BusinessContext';
 import { Product, PaymentMethod } from '../types';
@@ -62,6 +62,9 @@ export const POSView: React.FC = () => {
   const [mpesaMode, setMpesaMode] = useState<'STK' | 'C2B'>('STK');
   const [selectedC2b, setSelectedC2b] = useState<MpesaTx | null>(null);
   const [isC2bPickerOpen, setIsC2bPickerOpen] = useState(false);
+  const [recognitionBusy,setRecognitionBusy]=useState(false);
+  const [recognitionCandidate,setRecognitionCandidate]=useState<any>(null);
+  const [recognitionNotice,setRecognitionNotice]=useState('');
 
   // Extract categories
   const categories = useMemo(() => {
@@ -84,6 +87,13 @@ export const POSView: React.FC = () => {
   }, [products, searchQuery, selectedCategory]);
 
   const selectedCustomer = customers.find((c) => c.id === selectedCustomerId);
+
+  const recognizePosProduct = async (file?: File) => {
+    if(!file) return; if(file.size>5*1024*1024){setRecognitionNotice('Choose an image under 5 MB.');return;}
+    setRecognitionBusy(true);setRecognitionNotice('Identifying product…');
+    try { const base64=await new Promise<string>((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result).split(',')[1]||'');r.onerror=reject;r.readAsDataURL(file);}); const result=await increment3Api.recognizeProducts(base64,file.type); if(!result.items?.length) throw new Error('No clear product found. Try a front-facing product photo.'); setRecognitionCandidate(result.items[0]); setRecognitionNotice('Confirm the product before adding it to the sale.'); } catch(e:any){setRecognitionNotice(e.message||'Recognition failed.');} finally{setRecognitionBusy(false);}
+  };
+  const confirmRecognizedSaleItem = () => { if(!recognitionCandidate)return; const found=products.find(p=>p.name.toLowerCase()===String(recognitionCandidate.name).toLowerCase() || (!!recognitionCandidate.barcode && p.barcode===recognitionCandidate.barcode)); if(found){addToCart(found);setRecognitionNotice(`${found.name} added to cart.`);} else {setRecognitionNotice('This product is not in your catalogue yet. Add it in Stock first, then return to checkout.');} setRecognitionCandidate(null); };
 
   // Open checkout modal
   const handleOpenCheckout = (method: PaymentMethod) => {
@@ -218,7 +228,8 @@ export const POSView: React.FC = () => {
             )}
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-3 gap-2">
+            <label className="px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-sm font-semibold flex items-center gap-2 cursor-pointer"><Camera className="w-4 h-4"/><span>Identify product</span><input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={e=>{void recognizePosProduct(e.target.files?.[0]);e.currentTarget.value='';}}/></label>
             <button
               onClick={() => setIsScannerOpen(true)}
               className="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 text-sm font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center gap-2 shadow-xs transition-colors shrink-0"
@@ -743,6 +754,8 @@ export const POSView: React.FC = () => {
           </div>
         </div>
       )}
+      {recognitionNotice && <div className="fixed top-20 right-4 z-[65] max-w-sm rounded-xl bg-white dark:bg-slate-900 border border-emerald-200 dark:border-emerald-800 shadow-xl p-3 text-xs">{recognitionBusy?'Recognizing…':recognitionNotice}</div>}
+      {recognitionCandidate && <div className="fixed inset-0 z-[70] bg-slate-950/60 flex items-center justify-center p-4"><div className="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 p-5 space-y-3"><div className="text-xs font-black text-emerald-700">AI PRODUCT MATCH — CONFIRM</div><h3 className="text-lg font-black text-slate-900 dark:text-white">{recognitionCandidate.name}</h3><p className="text-sm text-slate-500">{[recognitionCandidate.brand,recognitionCandidate.variant,recognitionCandidate.size,recognitionCandidate.category].filter(Boolean).join(' · ')}</p><p className="text-xs text-slate-500">{Math.round((recognitionCandidate.confidence||0)*100)}% confidence. Confirm only if the package matches.</p><div className="flex gap-2"><button onClick={()=>setRecognitionCandidate(null)} className="flex-1 rounded-xl border p-3 text-sm font-bold">Cancel</button><button onClick={confirmRecognizedSaleItem} className="flex-1 rounded-xl bg-emerald-700 text-white p-3 text-sm font-bold flex items-center justify-center gap-2"><Check size={16}/> Confirm & add</button></div></div></div>}
       <C2bPaymentPicker
         open={isC2bPickerOpen}
         amountDue={cartTotal}
