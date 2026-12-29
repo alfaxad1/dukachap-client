@@ -12,10 +12,12 @@ import {
   Download,
   X,
   CheckCircle2,
-  WifiOff
+  WifiOff,
+  Mic, Camera, Loader2, Check, PackagePlus
 } from 'lucide-react';
 import { useBusiness } from '../context/BusinessContext';
 import { Product } from '../types';
+import { increment3Api } from '../lib/api';
 
 export const InventoryView: React.FC = () => {
   const {
@@ -48,6 +50,15 @@ export const InventoryView: React.FC = () => {
   const [stock, setStock] = useState('');
   const [minStockAlert, setMinStockAlert] = useState('10');
   const [unit, setUnit] = useState('packet');
+  const [voiceOpen, setVoiceOpen] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceDraft, setVoiceDraft] = useState('');
+  const [recognitionBusy, setRecognitionBusy] = useState(false);
+  const [recognitionMessage, setRecognitionMessage] = useState('');
+  const [recognitionItem, setRecognitionItem] = useState<any>(null);
+  const [packetsPerCarton, setPacketsPerCarton] = useState('');
+  const [cartonsCount, setCartonsCount] = useState('0');
+  const [loosePackets, setLoosePackets] = useState('0');
 
   const categories = useMemo(() => {
     const set = new Set<string>();
@@ -69,6 +80,8 @@ export const InventoryView: React.FC = () => {
   }, [products, search, selectedCategory, showLowStockOnly]);
 
   const handleOpenAddModal = () => {
+    setRecognitionItem(null);
+    setRecognitionMessage('');
     setEditingProduct(null);
     setName('');
     setCategory('Unga & Grains');
@@ -101,7 +114,9 @@ export const InventoryView: React.FC = () => {
   const handleSubmitForm = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name || !costPrice || !sellingPrice) return;
+    if (recognitionItem && Number(cartonsCount) > 0 && !(Number(packetsPerCarton) > 0)) { setRecognitionMessage('Enter how many packets are in one carton before confirming the carton quantity.'); return; }
 
+    const confirmedStock = recognitionItem ? confirmedPackCount : Number(stock);
     if (editingProduct) {
       await updateProduct(editingProduct.id, {
         name,
@@ -111,7 +126,7 @@ export const InventoryView: React.FC = () => {
         costPrice: Number(costPrice),
         sellingPrice: Number(sellingPrice),
         wholesalePrice: wholesalePrice ? Number(wholesalePrice) : undefined,
-        stock: Number(stock),
+        stock: confirmedStock,
         minStockAlert: Number(minStockAlert),
         unit
       });
@@ -124,14 +139,43 @@ export const InventoryView: React.FC = () => {
         costPrice: Number(costPrice),
         sellingPrice: Number(sellingPrice),
         wholesalePrice: wholesalePrice ? Number(wholesalePrice) : undefined,
-        stock: Number(stock),
+        stock: confirmedStock,
         minStockAlert: Number(minStockAlert),
         unit
       });
     }
 
     setIsModalOpen(false);
+    setRecognitionItem(null);
   };
+
+  const startInventoryVoice = () => {
+    const w = window as any; const Speech = w.SpeechRecognition || w.webkitSpeechRecognition;
+    if (!Speech) { setVoiceOpen(true); setRecognitionMessage('Voice recognition is unavailable in this browser. Type your stock note below instead.'); return; }
+    const recognition = new Speech(); recognition.lang = 'en-KE'; recognition.interimResults = false; recognition.maxAlternatives = 1;
+    recognition.onstart = () => { setVoiceListening(true); setVoiceOpen(true); setRecognitionMessage('Listening… say the product name and stock quantity.'); };
+    recognition.onend = () => setVoiceListening(false);
+    recognition.onerror = () => { setVoiceListening(false); setRecognitionMessage('Microphone access failed. Allow microphone permission or type your entry.'); };
+    recognition.onresult = (event: any) => { const text = event.results?.[0]?.[0]?.transcript || ''; setVoiceDraft(text); setName(text); const cartons = text.match(/(\d+)\s*carton/i); const packets = text.match(/(\d+)\s*packet/i); if(cartons) setCartonsCount(cartons[1]); if(packets) setLoosePackets(packets[1]); setVoiceOpen(true); setRecognitionMessage('Voice draft captured. Confirm the product and quantity fields before saving.'); };
+    try { recognition.start(); } catch { setVoiceOpen(true); setRecognitionMessage('Could not start microphone. Please try again or type your entry.'); }
+  };
+
+  const recognizeInventoryProduct = async (file?: File) => {
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { setRecognitionMessage('Choose an image under 5 MB.'); return; }
+    setRecognitionBusy(true); setRecognitionMessage('Identifying the product from its packaging…');
+    try {
+      const base64 = await new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result).split(',')[1] || ''); r.onerror = reject; r.readAsDataURL(file); });
+      const result = await increment3Api.recognizeProducts(base64, file.type); const item = result.items?.[0];
+      if (!item) throw new Error('No clear product match found. Try a front-facing photo with the label visible.');
+      setRecognitionItem(item); setName(item.name || ''); setCategory(item.category || 'General'); setUnit(item.baseUnit || 'packet');
+      setPacketsPerCarton(String(item.packaging?.unitsPerOuter || '')); setCartonsCount('0'); setLoosePackets('0'); setStock('0');
+      setRecognitionMessage('Review the suggested product details and packaging before adding it.'); setIsModalOpen(true);
+    } catch (e: any) { setRecognitionMessage(e.message || 'Product recognition failed.'); }
+    finally { setRecognitionBusy(false); }
+  };
+
+  const confirmedPackCount = Math.max(0, Number(cartonsCount) || 0) * Math.max(0, Number(packetsPerCarton) || 0) + Math.max(0, Number(loosePackets) || 0);
 
   return (
     <div className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto bg-slate-50 dark:bg-slate-950 transition-colors duration-200 space-y-6">
@@ -224,6 +268,10 @@ export const InventoryView: React.FC = () => {
                 <span>Offline Catalog</span>
               </span>
             )}
+            <label className="px-3 py-2 rounded-xl border border-emerald-600 text-emerald-700 dark:text-emerald-300 font-bold text-xs cursor-pointer flex items-center gap-1.5">
+              <Camera className="w-4 h-4"/> Identify product
+              <input type="file" accept="image/jpeg,image/png,image/webp" capture="environment" className="hidden" onChange={e => { void recognizeInventoryProduct(e.target.files?.[0]); e.currentTarget.value = ''; }}/>
+            </label>
             <button
               onClick={handleOpenAddModal}
               className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition-colors flex items-center gap-1.5"
@@ -348,6 +396,20 @@ export const InventoryView: React.FC = () => {
               </button>
             </div>
 
+            {recognitionItem && <div className="rounded-xl border border-emerald-200 bg-emerald-50 dark:bg-emerald-950/40 dark:border-emerald-800 p-3 mb-3 space-y-2">
+              <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200 text-xs font-bold"><Check className="w-4 h-4"/> AI suggestion — verify before saving</div>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">{recognitionItem.name} {recognitionItem.size}</p>
+              <p className="text-xs text-slate-600 dark:text-slate-300">{recognitionItem.brand} {recognitionItem.variant} · {Math.round((recognitionItem.confidence || 0)*100)}% confidence</p>
+              <p className="text-[11px] text-slate-500">Confirm the label. Barcode is optional and not required for product identification.</p>
+              <div className="grid grid-cols-3 gap-2">
+                <label className="text-[11px] font-semibold">Cartons<div className="mt-1 flex items-center gap-1"><button type="button" onClick={()=>setCartonsCount(String(Math.max(0,(Number(cartonsCount)||0)-1)))} className="rounded-lg border px-2 py-2">−</button><input type="number" min="0" value={cartonsCount} onChange={e=>setCartonsCount(e.target.value)} className="min-w-0 w-full rounded-lg border p-2 bg-white dark:bg-slate-900"/><button type="button" onClick={()=>setCartonsCount(String((Number(cartonsCount)||0)+1))} className="rounded-lg border px-2 py-2">+</button></div></label>
+                <label className="text-[11px] font-semibold">Packets/carton<input type="number" min="1" value={packetsPerCarton} onChange={e=>setPacketsPerCarton(e.target.value)} placeholder="Set count" className="mt-1 w-full rounded-lg border p-2 bg-white dark:bg-slate-900"/></label>
+                <label className="text-[11px] font-semibold">Loose packets<div className="mt-1 flex items-center gap-1"><button type="button" onClick={()=>setLoosePackets(String(Math.max(0,(Number(loosePackets)||0)-1)))} className="rounded-lg border px-2 py-2">−</button><input type="number" min="0" value={loosePackets} onChange={e=>setLoosePackets(e.target.value)} className="min-w-0 w-full rounded-lg border p-2 bg-white dark:bg-slate-900"/><button type="button" onClick={()=>setLoosePackets(String((Number(loosePackets)||0)+1))} className="rounded-lg border px-2 py-2">+</button></div></label>
+              </div>
+              <div className="text-sm font-black text-emerald-800 dark:text-emerald-200">Calculated total: {confirmedPackCount.toLocaleString()} {recognitionItem.packaging?.innerUnit || recognitionItem.baseUnit || 'units'}</div>
+              <button type="button" onClick={()=>setRecognitionItem(null)} className="text-xs underline text-slate-500">Dismiss suggestion</button>
+            </div>}
+            {recognitionMessage && <p className="text-xs text-amber-700 dark:text-amber-300 mb-2">{recognitionBusy ? <Loader2 className="inline w-3 h-3 animate-spin mr-1"/> : null}{recognitionMessage}</p>}
             <form onSubmit={handleSubmitForm} className="py-4 space-y-3 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
@@ -516,6 +578,14 @@ export const InventoryView: React.FC = () => {
           </div>
         </div>
       )}
+      {voiceOpen && <div className="fixed bottom-24 right-4 z-[60] w-[min(92vw,360px)] rounded-2xl border border-emerald-200 bg-white dark:bg-slate-900 dark:border-slate-700 shadow-2xl p-4 space-y-2">
+        <div className="flex items-center justify-between"><strong className="text-sm">Voice stock entry</strong><button onClick={()=>setVoiceOpen(false)} className="text-slate-500" aria-label="Close voice entry"><X className="w-4 h-4"/></button></div>
+        <p className="text-xs text-slate-500">Speak a product name or stock note. Review it before saving.</p>
+        <textarea value={voiceDraft} onChange={e=>{setVoiceDraft(e.target.value);setName(e.target.value);}} placeholder="e.g. Mountain Side milk 500 ml, add 2 cartons and 3 packets" className="w-full rounded-xl border p-3 text-sm bg-white dark:bg-slate-800 dark:border-slate-700"/>
+        {recognitionMessage && <p className="text-xs text-amber-700">{recognitionMessage}</p>}
+        <div className="flex gap-2"><button onClick={startInventoryVoice} className="flex-1 rounded-xl bg-emerald-700 text-white p-2 text-xs font-bold">{voiceListening ? 'Listening…' : 'Speak'}</button><button onClick={()=>{setIsModalOpen(true);setVoiceOpen(false);}} className="flex-1 rounded-xl border border-emerald-700 text-emerald-700 p-2 text-xs font-bold">Review entry</button></div>
+      </div>}
+      <button type="button" onClick={startInventoryVoice} aria-label="Start voice stock taking" title="Voice stock taking" className="fixed z-[55] bottom-24 right-4 lg:bottom-8 lg:right-8 h-14 w-14 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl border-4 border-white dark:border-slate-900 flex items-center justify-center"><Mic className="w-6 h-6"/></button>
     </div>
   );
 };

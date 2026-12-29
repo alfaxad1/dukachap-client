@@ -258,6 +258,17 @@ export const apiClient = {
       body: JSON.stringify(settings),
     }),
 
+  // User language preference (saved per staff account)
+  saveLanguagePreference: (locale: string) => fetchJson<{ success: boolean; language: string }>('/api/me/language', {
+    method: 'PUT',
+    body: JSON.stringify({ language: locale }),
+  }),
+  getLanguagePreference: () => fetchJson<{ language: string }>('/api/me/language'),
+  translateTexts: (texts: string[], targetLanguage: string) => fetchJson<{ translations: string[]; cached?: boolean }>('/api/me/translate', {
+    method: 'POST',
+    body: JSON.stringify({ texts, targetLanguage }),
+  }),
+
   // Audit Logs
   getAuditLogs: () => fetchJson<any[]>('/api/audit-logs'),
 
@@ -356,3 +367,12 @@ export async function pollUntil<T extends { status: string }>(fn: () => Promise<
   }
   return last;
 }
+
+export const increment3Api = {
+  paymentConnections: () => fetchJson<any[]>('/api/payment-connections'),
+  addPaymentConnection: (data: { channel: 'POCHI' | 'BANK'; provider: string; displayName: string; destination: string }) =>
+    fetchJson<any>('/api/payment-connections', { method: 'POST', ...j(data) }),
+  removePaymentConnection: (id: string) => fetchJson<{ ok: boolean }>(`/api/payment-connections/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+  recognizeProducts: (imageBase64: string, mimeType: string) =>
+    fetchJson<{ items: Array<{ name: string; brand: string; variant?: string; size: string; category: string; barcode: string; baseUnit?: string; packaging?: { innerUnit: string; unitsPerOuter: number; outerUnit: string }; uncertainFields?: string[]; confidence: number }>; requiresUserConfirmation: boolean; notice: string }>('/api/products/recognize', { method: 'POST', ...j({ imageBase64, mimeType }) }),
+};

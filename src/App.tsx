@@ -3,6 +3,7 @@ import { useBusiness } from './context/BusinessContext';
 import { Outlet } from '@tanstack/react-router';
 import { HeaderNav } from './components/HeaderNav';
 import { SidebarNav } from './components/SidebarNav';
+import { useLanguage } from './i18n';
 
 // Modals & Drawers
 import { ReceiptModal } from './components/ReceiptModal';
@@ -17,6 +18,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { ShoppingCart, Smartphone, Package, Users, LayoutGrid, X } from 'lucide-react';
 
 export const MainLayout: React.FC = () => {
+  const { t } = useLanguage();
   const {
     activeTab,
     setActiveTab,
@@ -29,7 +31,7 @@ export const MainLayout: React.FC = () => {
 
   const isMoreActive =
     isSidebarOpen ||
-    ['invoices', 'expenses', 'analytics', 'whatsapp', 'settings', 'pricing', 'mpesa-setup', 'admin'].includes(activeTab);
+    ['invoices', 'expenses', 'analytics', 'whatsapp', 'settings', 'pricing', 'mpesa-setup', 'payments', 'admin'].includes(activeTab);
 
   return (
     <div className="dc-shop flex flex-col bg-shop-background text-shop-foreground pb-16 lg:pb-0">
@@ -64,7 +66,7 @@ export const MainLayout: React.FC = () => {
           }`}
         >
           <ShoppingCart className="w-5 h-5" />
-          <span>POS</span>
+          <span>{t('POS')}</span>
           {cart.length > 0 && (
             <span className="absolute -top-1 right-1 w-4 h-4 bg-emerald-600 text-white rounded-full flex items-center justify-center text-[9px] font-bold">
               {cart.length}
@@ -79,7 +81,7 @@ export const MainLayout: React.FC = () => {
           }`}
         >
           <Smartphone className="w-5 h-5" />
-          <span>M-Pesa</span>
+          <span>{t('M-Pesa')}</span>
         </button>
 
         <button
@@ -89,7 +91,7 @@ export const MainLayout: React.FC = () => {
           }`}
         >
           <Package className="w-5 h-5" />
-          <span>Stock</span>
+          <span>{t('Stock')}</span>
         </button>
 
         <button
@@ -99,7 +101,7 @@ export const MainLayout: React.FC = () => {
           }`}
         >
           <Users className="w-5 h-5" />
-          <span>Madeni</span>
+          <span>{t('Madeni')}</span>
         </button>
 
         <button
@@ -110,7 +112,7 @@ export const MainLayout: React.FC = () => {
           title="Open Side Dashboard for all other features & settings"
         >
           <LayoutGrid className="w-5 h-5" />
-          <span>Dashboard</span>
+          <span>{t('Dashboard')}</span>
         </button>
       </nav>
 
